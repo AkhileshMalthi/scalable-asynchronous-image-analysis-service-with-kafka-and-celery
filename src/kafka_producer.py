@@ -81,13 +81,29 @@ class ImageAnalysisProducer:
             logger.info("Kafka producer closed")
 
 
-# Global producer instance
-_producer_instance = None
+# Application-level producer instance (initialized once at startup)
+_producer_instance: Optional[ImageAnalysisProducer] = None
 
 
-def get_kafka_producer() -> ImageAnalysisProducer:
-    """Get or create the Kafka producer instance."""
+def initialize_kafka_producer():
+    """Initialize the global Kafka producer at application startup."""
     global _producer_instance
     if _producer_instance is None:
         _producer_instance = ImageAnalysisProducer()
+        logger.info("Global Kafka producer initialized")
+
+
+def shutdown_kafka_producer():
+    """Shutdown the global Kafka producer at application shutdown."""
+    global _producer_instance
+    if _producer_instance:
+        _producer_instance.close()
+        _producer_instance = None
+        logger.info("Global Kafka producer shutdown")
+
+
+def get_kafka_producer() -> ImageAnalysisProducer:
+    """FastAPI dependency that provides the Kafka producer instance."""
+    if _producer_instance is None:
+        raise RuntimeError("Kafka producer not initialized. Call initialize_kafka_producer() at startup.")
     return _producer_instance

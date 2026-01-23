@@ -29,6 +29,7 @@ class CallbackTask(Task):
 
 
 @celery_app.task(
+    name='image_processor.process_image_task',  # Explicit task name for Kafka consumer
     bind=True,
     base=CallbackTask,
     max_retries=config.CELERY_TASK_MAX_RETRIES,

@@ -3,6 +3,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from src.tasks import process_image_task
+from src.models import JobStatus
 from PIL import Image
 import io
 
@@ -39,8 +40,14 @@ def test_process_image_task_classification_success(
     mock_session_instance = MagicMock()
     mock_session.return_value.__enter__.return_value = mock_session_instance
     
+    # Create mock self for bound task
+    mock_self = MagicMock()
+    mock_self.request.retries = 0
+    mock_self.max_retries = 3
+    
     # Execute task
     result = process_image_task(
+        mock_self,
         job_id='test-job-123',
         image_path=sample_image_path,
         analysis_type='classification'
@@ -56,7 +63,7 @@ def test_process_image_task_classification_success(
     # First call should be PROCESSING
     call_args = mock_update_status.call_args_list[0]
     assert call_args[0][1] == 'test-job-123'
-    assert call_args[0][2] == 'PROCESSING'
+    assert call_args[0][2] == JobStatus.PROCESSING
 
 
 @patch('src.tasks.Session')
@@ -86,8 +93,14 @@ def test_process_image_task_object_detection_success(
     mock_session_instance = MagicMock()
     mock_session.return_value.__enter__.return_value = mock_session_instance
     
+    # Create mock self for bound task
+    mock_self = MagicMock()
+    mock_self.request.retries = 0
+    mock_self.max_retries = 3
+    
     # Execute task
     result = process_image_task(
+        mock_self,
         job_id='test-job-456',
         image_path=sample_image_path,
         analysis_type='object_detection'
@@ -116,9 +129,15 @@ def test_process_image_task_permanent_failure(
     mock_session_instance = MagicMock()
     mock_session.return_value.__enter__.return_value = mock_session_instance
     
+    # Create mock self for bound task
+    mock_self = MagicMock()
+    mock_self.request.retries = 0
+    mock_self.max_retries = 3
+    
     # Execute task (should raise ValueError)
     with pytest.raises(ValueError):
         process_image_task(
+            mock_self,
             job_id='test-job-789',
             image_path=sample_image_path,
             analysis_type='classification'
@@ -126,7 +145,7 @@ def test_process_image_task_permanent_failure(
     
     # Verify status was updated to FAILED
     call_args = mock_update_status.call_args_list[-1]
-    assert call_args[0][2] == 'FAILED'
+    assert call_args[0][2] == JobStatus.FAILED
     assert 'Permanent error' in call_args[1]['error_message']
 
 
@@ -147,19 +166,20 @@ def test_process_image_task_transient_failure_retry(
     mock_session_instance = MagicMock()
     mock_session.return_value.__enter__.return_value = mock_session_instance
     
-    # Create a mock task with retry capability
-    mock_task = MagicMock()
-    mock_task.request.retries = 0
-    mock_task.max_retries = 3
+    # Create a mock self with retry capability
+    mock_self = MagicMock()
+    mock_self.request.retries = 0
+    mock_self.max_retries = 3
+    mock_self.retry = MagicMock(side_effect=Exception("Retry triggered"))
     
     # The task should attempt to retry
-    with patch.object(process_image_task, 'retry', side_effect=Exception("Retry triggered")):
-        with pytest.raises(Exception):
-            process_image_task(
-                job_id='test-job-retry',
-                image_path=sample_image_path,
-                analysis_type='classification'
-            )
+    with pytest.raises(Exception):
+        process_image_task(
+            mock_self,
+            job_id='test-job-retry',
+            image_path=sample_image_path,
+            analysis_type='classification'
+        )
 
 
 @patch('src.utils.get_classification_pipeline')

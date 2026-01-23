@@ -16,11 +16,6 @@ class JobResponse(BaseModel):
     updated_at: datetime | None = None
 
 
-class ImageUploadResponse(JobResponse):
-    """Response model specifically for image upload endpoint."""
-    pass
-
-
 class KafkaMessage(BaseModel):
     """Model for Kafka messages."""
     job_id: str

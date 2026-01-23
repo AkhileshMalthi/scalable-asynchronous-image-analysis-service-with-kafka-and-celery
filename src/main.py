@@ -137,8 +137,8 @@ async def upload_image_for_analysis(
                 job_id=job.job_id,
                 status=cast(Literal['pending', 'processing', 'completed', 'failed'], job.status),
                 message="Image uploaded successfully and queued for analysis",
-                created_at=job.created_at,  # Real timestamp from DB
-                updated_at=job.updated_at   # Real timestamp from DB
+                created_at=job.created_at,
+                updated_at=job.updated_at 
             )
         
     except HTTPException:

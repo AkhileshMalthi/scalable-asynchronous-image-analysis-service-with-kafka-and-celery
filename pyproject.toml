@@ -1,0 +1,22 @@
+[project]
+name = "scalable-asynchronous-image-analysis-service-with-kafka-and-celery"
+version = "0.1.0"
+description = "Scalable asynchronous image analysis service using Kafka and Celery"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "celery>=5.6.2",
+    "datasets>=4.5.0",
+    "fastapi[all]>=0.128.0",
+    "pillow>=12.1.0",
+    "python-multipart>=0.0.21",
+    "sqlmodel>=0.0.31",
+    "torch>=2.9.1",
+    "transformers>=4.57.6",
+    "uvicorn>=0.40.0",
+    "kafka-python>=2.0.2",
+    "redis>=5.0.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.27.0",
+]

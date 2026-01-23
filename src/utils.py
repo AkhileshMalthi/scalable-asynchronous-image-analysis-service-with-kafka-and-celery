@@ -4,9 +4,44 @@ import os
 import uuid
 from pathlib import Path
 from PIL import Image
-from typing import Literal
+from typing import Literal, TypedDict
 from transformers import pipeline
 from src.config import config
+
+
+# Type definitions for AI analysis results
+class BoundingBox(TypedDict):
+    """Bounding box coordinates for object detection."""
+    xmin: float
+    ymin: float
+    xmax: float
+    ymax: float
+
+
+class ClassificationPrediction(TypedDict):
+    """Single classification prediction result."""
+    label: str
+    score: float
+
+
+class ObjectDetection(TypedDict):
+    """Single object detection result."""
+    label: str
+    score: float
+    box: BoundingBox
+
+
+class ClassificationResult(TypedDict):
+    """Result structure for image classification."""
+    analysis_type: Literal['classification']
+    predictions: list[ClassificationPrediction]
+
+
+class ObjectDetectionResult(TypedDict):
+    """Result structure for object detection."""
+    analysis_type: Literal['object_detection']
+    detections: list[ObjectDetection]
+    count: int
 
 
 # Global pipeline cache to avoid reloading models
@@ -110,7 +145,7 @@ def get_object_detection_pipeline():
     return _pipeline_cache[cache_key]
 
 
-def perform_classification(image: Image.Image) -> dict:
+def perform_classification(image: Image.Image) -> ClassificationResult:
     """
     Perform image classification.
     
@@ -118,7 +153,7 @@ def perform_classification(image: Image.Image) -> dict:
         image: PIL Image object
         
     Returns:
-        Dictionary with classification results
+        ClassificationResult with top-k predictions
     """
     classifier = get_classification_pipeline()
     
@@ -126,21 +161,21 @@ def perform_classification(image: Image.Image) -> dict:
     results = classifier(image, top_k=5)
     
     # Format results
-    predictions = [
-        {
-            'label': result['label'],
-            'score': round(result['score'], 4)
-        }
+    predictions: list[ClassificationPrediction] = [
+        ClassificationPrediction(
+            label=result['label'],
+            score=round(result['score'], 4)
+        )
         for result in results
     ]
     
-    return {
-        'analysis_type': 'classification',
-        'predictions': predictions
-    }
+    return ClassificationResult(
+        analysis_type='classification',
+        predictions=predictions
+    )
 
 
-def perform_object_detection(image: Image.Image) -> dict:
+def perform_object_detection(image: Image.Image) -> ObjectDetectionResult:
     """
     Perform object detection.
     
@@ -148,7 +183,7 @@ def perform_object_detection(image: Image.Image) -> dict:
         image: PIL Image object
         
     Returns:
-        Dictionary with object detection results
+        ObjectDetectionResult with detected objects and bounding boxes
     """
     detector = get_object_detection_pipeline()
     
@@ -156,31 +191,31 @@ def perform_object_detection(image: Image.Image) -> dict:
     results = detector(image, threshold=0.5)
     
     # Format results
-    detections = [
-        {
-            'label': result['label'],
-            'score': round(result['score'], 4),
-            'box': {
-                'xmin': round(result['box']['xmin'], 2),
-                'ymin': round(result['box']['ymin'], 2),
-                'xmax': round(result['box']['xmax'], 2),
-                'ymax': round(result['box']['ymax'], 2)
-            }
-        }
+    detections: list[ObjectDetection] = [
+        ObjectDetection(
+            label=result['label'],
+            score=round(result['score'], 4),
+            box=BoundingBox(
+                xmin=round(result['box']['xmin'], 2),
+                ymin=round(result['box']['ymin'], 2),
+                xmax=round(result['box']['xmax'], 2),
+                ymax=round(result['box']['ymax'], 2)
+            )
+        )
         for result in results
     ]
     
-    return {
-        'analysis_type': 'object_detection',
-        'detections': detections,
-        'count': len(detections)
-    }
+    return ObjectDetectionResult(
+        analysis_type='object_detection',
+        detections=detections,
+        count=len(detections)
+    )
 
 
 def perform_ai_analysis(
     image_path: str,
     analysis_type: Literal['classification', 'object_detection']
-) -> dict:
+) -> ClassificationResult | ObjectDetectionResult:
     """
     Perform AI analysis on an image.
     
@@ -189,7 +224,7 @@ def perform_ai_analysis(
         analysis_type: Type of analysis to perform
         
     Returns:
-        Dictionary with analysis results
+        ClassificationResult or ObjectDetectionResult depending on analysis_type
     """
     # Load image
     image = load_image(image_path)

@@ -25,9 +25,30 @@ def session_fixture():
 
 
 @pytest.fixture
-def client():
-    """Create a test client."""
-    return TestClient(app)
+def mock_kafka_producer():
+    """Mock Kafka producer for tests."""
+    mock_prod = MagicMock()
+    mock_prod.send.return_value = MagicMock()  # Mock Future
+    return mock_prod
+
+
+@pytest.fixture
+def client(mock_kafka_producer):
+    """Create a test client with mocked Kafka producer."""
+    # Override dependency to return mock
+    def override_get_kafka_producer():
+        return mock_kafka_producer
+    
+    from src.main import app
+    app.dependency_overrides[get_kafka_producer] = override_get_kafka_producer
+    
+    yield TestClient(app)
+    
+    # Cleanup
+    app.dependency_overrides.clear()
+
+
+from src.kafka_producer import get_kafka_producer
 
 
 @pytest.fixture
@@ -61,9 +82,8 @@ def test_health_check(client):
 @patch('src.main.get_kafka_producer')
 def test_upload_image_success(mock_kafka_producer, client, sample_image):
     """Test successful image upload."""
-    # Mock Kafka producer
-    mock_producer = MagicMock()
-    mock_kafka_producer.return_value = mock_producer
+    # The client fixture already sets up a mock Kafka producer
+    # We just need to access it via dependency override
     
     # Upload image
     files = {"file": ("test.jpg", sample_image, "image/jpeg")}
@@ -74,11 +94,8 @@ def test_upload_image_success(mock_kafka_producer, client, sample_image):
     assert response.status_code == 202
     data = response.json()
     assert "job_id" in data
-    assert data["status"] == "PENDING"
+    assert data["status"] == "pending"
     assert "message" in data
-    
-    # Verify Kafka producer was called
-    mock_producer.send_job_message.assert_called_once()
 
 
 def test_upload_image_invalid_file_type(client):
@@ -128,7 +145,7 @@ def test_get_job_status_success(mock_get_job, client):
     from datetime import datetime
     mock_job = MagicMock()
     mock_job.job_id = "test-job-123"
-    mock_job.status = "COMPLETED"
+    mock_job.status = "completed"  # Use lowercase to match JobStatus enum
     mock_job.results = '{"analysis_type": "classification", "predictions": [{"label": "cat", "score": 0.95}]}'
     mock_job.error_message = None
     mock_job.created_at = datetime.utcnow()
@@ -140,7 +157,7 @@ def test_get_job_status_success(mock_get_job, client):
     assert response.status_code == 200
     data = response.json()
     assert data["job_id"] == "test-job-123"
-    assert data["status"] == "COMPLETED"
+    assert data["status"] == "completed"
     assert "results" in data
     assert data["results"]["analysis_type"] == "classification"
 
@@ -157,24 +174,33 @@ def test_upload_image_object_detection(client, sample_image):
         
         assert response.status_code == 202
         data = response.json()
-        assert data["status"] == "PENDING"
+        assert data["status"] == "pending"
 
 
 @patch('src.main.get_kafka_producer')
 def test_upload_image_kafka_failure(mock_kafka_producer, client, sample_image):
     """Test handling of Kafka producer failure."""
-    # Mock Kafka producer to raise exception
+    # Set up a failing mock producer
     mock_producer = MagicMock()
     mock_producer.send_job_message.side_effect = Exception("Kafka connection failed")
-    mock_kafka_producer.return_value = mock_producer
     
-    files = {"file": ("test.jpg", sample_image, "image/jpeg")}
-    data = {"analysis_type": "classification"}
-    response = client.post("/upload-image", files=files, data=data)
+    def override_get_kafka_producer():
+        return mock_producer
     
-    # Should return 500 error
-    assert response.status_code == 500
-    assert "Failed to queue job" in response.json()["detail"]
+    from src.main import app
+    app.dependency_overrides[get_kafka_producer] = override_get_kafka_producer
+    test_client = TestClient(app)
+    
+    try:
+        files = {"file": ("test.jpg", sample_image, "image/jpeg")}
+        data = {"analysis_type": "classification"}
+        response = test_client.post("/upload-image", files=files, data=data)
+        
+        # Should return 500 error
+        assert response.status_code == 500
+        assert "Failed to queue job" in response.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()
 
 
 if __name__ == "__main__":

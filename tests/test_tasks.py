@@ -40,14 +40,12 @@ def test_process_image_task_classification_success(
     mock_session_instance = MagicMock()
     mock_session.return_value.__enter__.return_value = mock_session_instance
     
-    # Create mock self for bound task
+    # Execute task by calling the run method with mocked self
     mock_self = MagicMock()
     mock_self.request.retries = 0
     mock_self.max_retries = 3
     
-    # Execute task
-    result = process_image_task(
-        mock_self,
+    result = process_image_task.run(
         job_id='test-job-123',
         image_path=sample_image_path,
         analysis_type='classification'
@@ -93,14 +91,12 @@ def test_process_image_task_object_detection_success(
     mock_session_instance = MagicMock()
     mock_session.return_value.__enter__.return_value = mock_session_instance
     
-    # Create mock self for bound task
+    # Execute task by calling the run method
     mock_self = MagicMock()
     mock_self.request.retries = 0
     mock_self.max_retries = 3
     
-    # Execute task
-    result = process_image_task(
-        mock_self,
+    result = process_image_task.run(
         job_id='test-job-456',
         image_path=sample_image_path,
         analysis_type='object_detection'
@@ -129,15 +125,13 @@ def test_process_image_task_permanent_failure(
     mock_session_instance = MagicMock()
     mock_session.return_value.__enter__.return_value = mock_session_instance
     
-    # Create mock self for bound task
+    # Execute task (should raise ValueError)
     mock_self = MagicMock()
     mock_self.request.retries = 0
     mock_self.max_retries = 3
     
-    # Execute task (should raise ValueError)
     with pytest.raises(ValueError):
-        process_image_task(
-            mock_self,
+        process_image_task.run(
             job_id='test-job-789',
             image_path=sample_image_path,
             analysis_type='classification'

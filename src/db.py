@@ -1,6 +1,7 @@
 from sqlmodel import Session, SQLModel, create_engine, select
 from src.models import Job, JobStatus
 from typing import Optional
+from datetime import datetime, timezone
 from src.config import config
 
 # Create engine (connection to database)
@@ -47,6 +48,7 @@ def update_job_status(
         return None
 
     job.status = status.value
+    job.updated_at = datetime.now(timezone.utc)  # Explicitly update timestamp
     if results:
         job.results = results
     if error_message:
@@ -57,3 +59,4 @@ def update_job_status(
     session.refresh(job)
 
     return job
+

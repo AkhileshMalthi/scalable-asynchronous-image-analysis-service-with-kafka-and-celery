@@ -133,7 +133,12 @@ def start_kafka_consumer():
         auto_offset_reset='earliest',
         enable_auto_commit=True,
         group_id='image-analysis-workers',
-        api_version=(0, 10, 1)
+        api_version=(0, 10, 1),
+        # Heartbeat and session configuration to prevent timeouts during idle periods
+        session_timeout_ms=30000,       # 30 seconds before considering consumer dead
+        heartbeat_interval_ms=10000,    # Send heartbeat every 10 seconds
+        max_poll_interval_ms=300000,    # 5 minutes allowed for long-running AI inference
+        connections_max_idle_ms=540000, # Keep connections open for 9 minutes when idle
     )
     
     logger.info("Kafka consumer started, waiting for messages...")

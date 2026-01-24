@@ -93,10 +93,20 @@ jobs:
             sleep 2
           done
       
-      - name: Run pytest
+      - name: Run unit tests
         run: |
-          pytest tests/ -v --tb=short --capture=no
+          pytest tests/ -v --tb=short --capture=no --ignore=tests/test_integration.py
         env:
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+          REDIS_BROKER_URL: redis://localhost:6379/0
+          DATABASE_URL: sqlite:///./data/jobs.db
+      
+      - name: Run integration tests
+        run: |
+          pytest tests/test_integration.py -v --tb=short --capture=no
+        env:
+          INTEGRATION_TEST: "true"
+          API_BASE_URL: http://localhost:8000
           KAFKA_BOOTSTRAP_SERVERS: localhost:9092
           REDIS_BROKER_URL: redis://localhost:6379/0
           DATABASE_URL: sqlite:///./data/jobs.db

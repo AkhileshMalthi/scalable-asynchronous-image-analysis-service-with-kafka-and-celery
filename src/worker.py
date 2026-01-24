@@ -33,8 +33,8 @@ celery_app.conf.update(
     
     # Task tracking and execution settings
     task_track_started=True,
-    task_time_limit=600,
-    task_soft_time_limit=540,
+    task_time_limit=900,  # 15 minutes hard limit (increased for large model downloads)
+    task_soft_time_limit=840,  # 14 minutes soft limit (allows graceful handling)
     
     # Worker performance settings
     worker_prefetch_multiplier=1,

@@ -2,11 +2,15 @@
 
 import os
 import uuid
+import logging
+import time
 from pathlib import Path
 from PIL import Image
 from typing import Literal, TypedDict
 from transformers import pipeline
 from src.config import config
+
+logger = logging.getLogger(__name__)
 
 
 # Type definitions for AI analysis results
@@ -119,11 +123,17 @@ def get_classification_pipeline():
     cache_key = 'classification'
     
     if cache_key not in _pipeline_cache:
+        logger.info(f"Loading classification model: {config.CLASSIFICATION_MODEL}")
+        start_time = time.time()
+        
         _pipeline_cache[cache_key] = pipeline(
             "image-classification",
             model=config.CLASSIFICATION_MODEL,
             token=config.HUGGINGFACE_AUTH_TOKEN
         )
+        
+        elapsed = time.time() - start_time
+        logger.info(f"Classification model loaded successfully in {elapsed:.2f}s")
     
     return _pipeline_cache[cache_key]
 
@@ -136,11 +146,17 @@ def get_object_detection_pipeline():
     cache_key = 'object_detection'
     
     if cache_key not in _pipeline_cache:
+        logger.info(f"Loading object detection model: {config.OBJECT_DETECTION_MODEL}")
+        start_time = time.time()
+        
         _pipeline_cache[cache_key] = pipeline(
             "object-detection",
             model=config.OBJECT_DETECTION_MODEL,
             token=config.HUGGINGFACE_AUTH_TOKEN
         )
+        
+        elapsed = time.time() - start_time
+        logger.info(f"Object detection model loaded successfully in {elapsed:.2f}s")
     
     return _pipeline_cache[cache_key]
 

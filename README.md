@@ -15,19 +15,8 @@ A production-ready asynchronous image analysis service built with FastAPI, Apach
 
 ## Architecture
 
-```
-┌─────────────┐      ┌──────────┐      ┌─────────────┐      ┌──────────────┐
-│   Client    │─────▶│ FastAPI  │─────▶│    Kafka    │─────▶│Celery Worker │
-│             │      │   API    │      │   Broker    │      │ + AI Models  │
-└─────────────┘      └──────────┘      └─────────────┘      └──────────────┘
-                           │                                         │
-                           │                                         │
-                           ▼                                         ▼
-                     ┌──────────┐                            ┌──────────┐
-                     │ SQLite   │◀───────────────────────────│  Redis   │
-                     │   DB     │                            │ Backend  │
-                     └──────────┘                            └──────────┘
-```
+![System Architecture Design](assets/System%20Architecture.png)
+*Figure 1: System architecture showing data flow, component interactions, and technology stack*
 
 ## Tech Stack
 

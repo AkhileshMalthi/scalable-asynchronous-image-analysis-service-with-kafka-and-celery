@@ -18,7 +18,7 @@ The system follows an **Event-Driven Architecture** with asynchronous task proce
 
 ### High-Level Architecture
 
-![System Architecture](assets/Architectural%20Design.png)
+![High Level Architecture](assets/Architectural%20Design.png)
 
 *Figure 1: High-level system architecture showing the interaction between client, API, message broker, and worker components*
 
@@ -34,9 +34,9 @@ The system follows an **Event-Driven Architecture** with asynchronous task proce
 
 ## Component Specifications
 
-![Architectural Design](assets/System%20Architecture.png)
+![System Architecture Design](assets/System%20Architecture.png)
 
-*Figure 2: Detailed architectural design showing data flow, component interactions, and technology stack*
+*Figure 2: Detailed system design showing data flow, component interactions, and technology stack*
 
 ### 1. API Layer (FastAPI)
 

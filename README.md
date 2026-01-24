@@ -2,7 +2,7 @@
 
 A production-ready asynchronous image analysis service built with FastAPI, Apache Kafka, Celery, and HuggingFace Transformers. This service provides scalable and resilient AI-driven image analysis capabilities including classification and object detection.
 
-## 🚀 Features
+## Features
 
 - **Asynchronous Processing**: Non-blocking API with distributed task queue
 - **Event-Driven Architecture**: Apache Kafka for reliable message distribution
@@ -13,7 +13,7 @@ A production-ready asynchronous image analysis service built with FastAPI, Apach
 - **RESTful API**: FastAPI with comprehensive validation
 - **Job Status Tracking**: SQLite database for job metadata and results
 
-## 📋 Architecture
+## Architecture
 
 ```
 ┌─────────────┐      ┌──────────┐      ┌─────────────┐      ┌──────────────┐
@@ -29,7 +29,7 @@ A production-ready asynchronous image analysis service built with FastAPI, Apach
                      └──────────┘                            └──────────┘
 ```
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **API Framework**: FastAPI
 - **Message Queue**: Apache Kafka + Zookeeper
@@ -41,7 +41,7 @@ A production-ready asynchronous image analysis service built with FastAPI, Apach
 - **ML Framework**: PyTorch
 - **Containerization**: Docker + Docker Compose
 
-## 📦 Installation
+## Installation
 
 ### Prerequisites
 
@@ -80,7 +80,7 @@ This will start:
 http://localhost:8000/docs
 ```
 
-## 🔧 Local Development Setup
+## Local Development Setup
 
 1. Create virtual environment:
 ```bash
@@ -122,7 +122,7 @@ python -m src.tasks
 celery -A src.worker.celery_app worker -l info --concurrency=2
 ```
 
-## 📚 API Documentation
+## API Documentation
 
 ### Endpoints
 
@@ -200,7 +200,7 @@ curl http://localhost:8000/job-status/550e8400-e29b-41d4-a716-446655440000
 - `COMPLETED`: Analysis finished successfully
 - `FAILED`: Analysis failed (see error_message)
 
-## 🧪 Testing
+## Testing
 
 Run the test suite:
 
@@ -225,7 +225,7 @@ pytest tests/test_api.py::test_upload_image_success -v
 - **AI Inference**: Model loading, classification, object detection
 - **Utilities**: Image validation, file handling
 
-## 🔍 AI Models
+## AI Models
 
 ### Classification
 
@@ -249,7 +249,7 @@ CLASSIFICATION_MODEL=microsoft/resnet-50
 OBJECT_DETECTION_MODEL=facebook/detr-resnet-101
 ```
 
-## ⚙️ Configuration
+## Configuration
 
 All configuration is managed through environment variables. See `.env.example` for available options.
 
@@ -265,7 +265,7 @@ All configuration is managed through environment variables. See `.env.example` f
 | `CELERY_TASK_MAX_RETRIES` | `3` | Max retry attempts |
 | `HUGGINGFACE_AUTH_TOKEN` | `None` | HF token for private models |
 
-## 🐛 Error Handling
+## Error Handling
 
 ### Retry Strategy
 
@@ -289,7 +289,7 @@ The system implements intelligent retry logic:
 4. **Kafka Unavailable**: HTTP 500 - Check Kafka service
 5. **Model Loading Failed**: Job FAILED - Check HuggingFace connectivity
 
-## 📊 Monitoring
+## Monitoring
 
 ### Health Check
 
@@ -318,7 +318,7 @@ docker-compose logs -f worker
 docker-compose logs -f kafka
 ```
 
-## 🚀 Production Deployment
+## Production Deployment
 
 ### Scaling
 
@@ -344,7 +344,7 @@ DATABASE_URL=postgresql://user:pass@localhost/dbname
 5. Use reverse proxy (Nginx) for API
 6. Set up monitoring (Prometheus + Grafana)
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
 ├── src/
@@ -371,7 +371,7 @@ DATABASE_URL=postgresql://user:pass@localhost/dbname
 └── README.md                # This file
 ```
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please follow these guidelines:
 
@@ -381,11 +381,11 @@ Contributions are welcome! Please follow these guidelines:
 4. Ensure all tests pass
 5. Submit a pull request
 
-## 📝 License
+## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## 🎯 Design Decisions
+## Design Decisions
 
 ### Why Kafka + Celery?
 
@@ -406,14 +406,14 @@ Models are loaded once per worker process and cached in memory to avoid:
 - Initialization overhead
 - Memory bloat
 
-## 📧 Support
+## Support
 
 For issues and questions:
 - Open an issue on GitHub
 - Check existing documentation
 - Review test cases for examples
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - HuggingFace for pre-trained models
 - FastAPI framework

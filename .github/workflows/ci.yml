@@ -63,17 +63,17 @@ jobs:
       
       - name: Start Docker Compose services
         run: |
-          docker-compose up -d
+          docker compose up -d
           echo "Waiting for services to be ready..."
           sleep 30
       
       - name: Check service health
         run: |
-          docker-compose ps
+          docker compose ps
           echo "Checking Kafka..."
-          docker-compose logs kafka | tail -20
+          docker compose logs kafka | tail -20
           echo "Checking Redis..."
-          docker-compose exec -T redis redis-cli ping
+          docker compose exec -T redis redis-cli ping
           echo "Checking API..."
           curl -f http://localhost:8000/docs || echo "API not ready yet"
       
@@ -100,17 +100,17 @@ jobs:
         if: failure()
         run: |
           echo "=== API Logs ==="
-          docker-compose logs api
+          docker compose logs api
           echo "=== Worker Logs ==="
-          docker-compose logs worker
+          docker compose logs worker
           echo "=== Kafka Logs ==="
-          docker-compose logs kafka
+          docker compose logs kafka
           echo "=== Redis Logs ==="
-          docker-compose logs redis
+          docker compose logs redis
       
       - name: Stop Docker Compose services
         if: always()
-        run: docker-compose down -v
+        run: docker compose down -v
 
   docker-build:
     name: Docker Image Build Test
@@ -163,7 +163,7 @@ jobs:
       
       - name: Validate docker-compose.yml
         run: |
-          docker-compose config > /dev/null
+          docker compose config > /dev/null
 
   security:
     name: Security Scan

@@ -61,6 +61,11 @@ jobs:
           mkdir -p data/uploads
           mkdir -p uploads
       
+      - name: Fix database permissions
+        run: |
+          touch data/jobs.db
+          chmod -R 777 data
+      
       - name: Start Docker Compose services
         run: |
           docker compose up -d

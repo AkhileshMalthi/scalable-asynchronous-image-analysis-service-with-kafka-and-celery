@@ -135,7 +135,7 @@ async def upload_image_for_analysis(
             
             return JobResponse(
                 job_id=job.job_id,
-                status=cast(Literal['pending', 'processing', 'completed', 'failed'], job.status),
+                status=cast(Literal['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'], job.status),
                 message="Image uploaded successfully and queued for analysis",
                 created_at=job.created_at,
                 updated_at=job.updated_at 
@@ -181,7 +181,7 @@ async def get_job_status(job_id: str):
         
         return JobResponse(
             job_id=job.job_id,
-            status=cast(Literal['pending', 'processing', 'completed', 'failed'], job.status),
+            status=cast(Literal['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'], job.status),
             message=f"Job is {job.status}",
             results=results,
             error_message=job.error_message,

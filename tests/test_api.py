@@ -94,7 +94,7 @@ def test_upload_image_success(mock_kafka_producer, client, sample_image):
     assert response.status_code == 202
     data = response.json()
     assert "job_id" in data
-    assert data["status"] == "pending"
+    assert data["status"] == "PENDING"
     assert "message" in data
 
 
@@ -145,7 +145,7 @@ def test_get_job_status_success(mock_get_job, client):
     from datetime import datetime
     mock_job = MagicMock()
     mock_job.job_id = "test-job-123"
-    mock_job.status = "completed"  # Use lowercase to match JobStatus enum
+    mock_job.status = "COMPLETED"  # Use uppercase to match JobStatus enum
     mock_job.results = '{"analysis_type": "classification", "predictions": [{"label": "cat", "score": 0.95}]}'
     mock_job.error_message = None
     mock_job.created_at = datetime.utcnow()
@@ -157,7 +157,7 @@ def test_get_job_status_success(mock_get_job, client):
     assert response.status_code == 200
     data = response.json()
     assert data["job_id"] == "test-job-123"
-    assert data["status"] == "completed"
+    assert data["status"] == "COMPLETED"
     assert "results" in data
     assert data["results"]["analysis_type"] == "classification"
 
@@ -174,7 +174,7 @@ def test_upload_image_object_detection(client, sample_image):
         
         assert response.status_code == 202
         data = response.json()
-        assert data["status"] == "pending"
+        assert data["status"] == "PENDING"
 
 
 @patch('src.main.get_kafka_producer')

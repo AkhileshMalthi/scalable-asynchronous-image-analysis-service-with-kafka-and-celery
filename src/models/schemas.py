@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 class JobResponse(BaseModel):
     """Response model for job-related endpoints."""
     job_id: str
-    status: Literal['pending', 'processing', 'completed', 'failed']  # Matches JobStatus enum values
+    status: Literal['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED']  # Matches JobStatus enum values
     message: str
     results: dict | None = None
     error_message: str | None = None

@@ -6,10 +6,10 @@ from enum import Enum
 
 class JobStatus(str, Enum):
     """Job status enumeration for type-safe status management."""
-    PENDING = "pending"
-    PROCESSING = "processing"
-    COMPLETED = "completed"
-    FAILED = "failed"
+    PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
 
 class Job(SQLModel, table=True):
     job_id: str = Field(primary_key=True)
